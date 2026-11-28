@@ -1,7 +1,11 @@
 @import "tailwindcss";
+
+:root { color-scheme: light; }
 html { scroll-behavior: smooth; }
-body { min-height: 100vh; }
+body { min-height: 100vh; background: #fff; color: #0f172a; text-rendering: optimizeLegibility; }
 button, a { -webkit-tap-highlight-color: transparent; }
+::selection { background: rgb(16 185 129 / .2); color: #064e3b; }
+button:focus-visible, a:focus-visible { outline: 3px solid rgb(16 185 129 / .55); outline-offset: 3px; }
 .admin-panel { border: 1px solid #e2e8f0; border-radius: 1rem; background: #fff; padding: 1.25rem; box-shadow: 0 1px 2px rgb(15 23 42 / .04); }
 .admin-stat { border: 1px solid #e2e8f0; border-radius: 1rem; background: #fff; padding: 1.25rem; box-shadow: 0 1px 2px rgb(15 23 42 / .04); }
 .admin-input { display: block; width: 100%; border: 1px solid #cbd5e1; border-radius: .7rem; background: white; padding: .7rem .85rem; font-size: .875rem; outline: none; }
