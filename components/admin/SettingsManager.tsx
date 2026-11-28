@@ -9,6 +9,8 @@ export default function SettingsManager({ settings, onSaved }: { settings: Setti
   const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
+  const [backupBusy, setBackupBusy] = useState(false)
+  const [backupMsg, setBackupMsg] = useState('')
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -54,5 +56,12 @@ export default function SettingsManager({ settings, onSaved }: { settings: Setti
         {saving ? 'Menyimpan...' : 'Simpan Pengaturan'}
       </button>
     </form>
+    <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+      <div><h2 className="font-semibold">Backup & pemulihan data</h2><p className="text-sm text-slate-500 mt-1">Simpan salinan katalog, testimoni, pengaturan, dan transaksi keuangan.</p></div>
+      <div className="flex flex-wrap gap-2"><button type="button" disabled={backupBusy} onClick={exportBackup} className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60">{backupBusy ? 'Memproses...' : 'Unduh backup'}</button><label className="cursor-pointer rounded-md border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50">Pulihkan backup<input type="file" accept="application/json,.json" className="hidden" disabled={backupBusy} onChange={e => { importBackup(e.target.files?.[0]); e.currentTarget.value = '' }} /></label></div>
+      {backupMsg && <p className="text-sm text-emerald-700">{backupMsg}</p>}
+      {err && <p className="text-sm text-red-600">{err}</p>}
+    </section>
+    </div>
   )
 }
