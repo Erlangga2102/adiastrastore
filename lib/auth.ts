@@ -22,12 +22,16 @@ async function savedVerifier(): Promise<string | null> {
     if (!response.ok) return null
     const data = await response.json()
     return typeof data.verifier === 'string' ? data.verifier : null
-  } catch { return null }
+  } catch { throw new Error('Tidak dapat memverifikasi penyimpanan autentikasi') }
 }
 async function currentVerifier() {
-  const saved = await savedVerifier()
-  if (saved) return saved
-  return process.env.ADMIN_PASSWORD ? hmac(process.env.ADMIN_PASSWORD) : null
+  try {
+    const saved = await savedVerifier()
+    if (saved) return saved
+    return process.env.ADMIN_PASSWORD ? hmac(process.env.ADMIN_PASSWORD) : null
+  } catch {
+    return null
+  }
 }
 export async function hashPassword(password: string) { return hmac(password) }
 export async function verifyPassword(password: string) {
