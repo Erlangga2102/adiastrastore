@@ -29,7 +29,7 @@ export default function FinanceManager() {
   }, [items])
   function exportCsv() {
     const rows = [['Tanggal','Jenis','Kategori','Nominal','Catatan'], ...filtered.map(i=>[i.date,i.type==='income'?'Masuk':'Keluar',i.category,String(i.amount),i.note])]
-    const csv = '\uFEFF' + rows.map(row=>row.map(cell=>'"'+String(cell).replace(/"/g,'""')+'"').join(';')).join('\\r\\n')
+    const csv = '\uFEFF' + rows.map(row=>row.map(cell=>'"'+String(cell).replace(/"/g,'""')+'"').join(';')).join('\r\n')
     const url = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}))
     const anchor = document.createElement('a')
     anchor.href=url;anchor.download='adiastra-keuangan.csv';anchor.click();URL.revokeObjectURL(url)
