@@ -1,47 +1,16 @@
+'use client'
+import { useState } from 'react'
 import type { CatalogItem } from '@/lib/types'
 import { formatPrice, waLink } from '@/lib/utils'
-
-export default function CatalogCard({ item, waNumber }: { item: CatalogItem; waNumber: string }) {
-  const text = `Halo admin, saya tertarik dengan akun: ${item.title}`
-  const sold = item.status === 'sold'
-  return (
-    <div className="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
-      <div className="relative aspect-square bg-slate-100">
-        {item.images[0] ? (
-          <img src={item.images[0]} alt={item.title} className="w-full h-full object-cover" />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-slate-400 text-sm">Tanpa foto</div>
-        )}
-        {item.images.length > 1 && (
-          <div className="absolute bottom-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded">
-            +{item.images.length - 1} foto
-          </div>
-        )}
-        {sold && (
-          <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-            <span className="text-white font-bold text-xl rotate-[-12deg] border-2 border-white px-4 py-1 rounded">TERJUAL</span>
-          </div>
-        )}
-      </div>
-      <div className="p-4 flex flex-col flex-1">
-        <h3 className="font-semibold line-clamp-2">{item.title}</h3>
-        <p className="text-sm text-slate-600 mt-1 line-clamp-3 flex-1 whitespace-pre-line">{item.description}</p>
-        <div className="mt-3 flex items-center justify-between gap-2">
-          <span className="font-bold text-emerald-600">{formatPrice(item.price)}</span>
-          {sold ? (
-            <span className="text-xs text-slate-400">Sudah terjual</span>
-          ) : (
-            <a
-              href={waLink(waNumber, text)}
-              target="_blank"
-              rel="noreferrer"
-              className="bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-3 py-1.5 rounded-md font-medium"
-            >
-              Beli
-            </a>
-          )}
-        </div>
-      </div>
-    </div>
-  )
+export default function CatalogCard({item,waNumber}:{item:CatalogItem;waNumber:string}) {
+ const [details,setDetails]=useState(false)
+ const text=`Halo admin, saya tertarik dengan akun: ${item.title}`
+ const sold=item.status==='sold'
+ return <>
+  <article className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+   <div className="relative aspect-square overflow-hidden bg-slate-100">{item.images[0]?<img src={item.images[0]} alt={item.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-105"/>:<div className="grid h-full place-items-center text-sm text-slate-400">Tanpa foto</div>}{item.images.length>1&&<span className="absolute bottom-3 right-3 rounded-full bg-black/65 px-3 py-1 text-xs text-white">+{item.images.length-1} foto</span>}{sold&&<div className="absolute inset-0 grid place-items-center bg-black/55"><span className="-rotate-12 rounded-lg border-2 border-white px-5 py-2 text-xl font-black text-white">TERJUAL</span></div>}</div>
+   <div className="flex flex-1 flex-col p-4"><h3 className="line-clamp-2 font-bold">{item.title}</h3><p className="mt-2 line-clamp-2 flex-1 whitespace-pre-line text-sm leading-relaxed text-slate-500">{item.description}</p><div className="mt-4 flex items-center justify-between gap-2"><span className="font-black text-emerald-700">{formatPrice(item.price)}</span><div className="flex gap-2"><button onClick={()=>setDetails(true)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold hover:bg-slate-50">Detail</button>{sold?<span className="self-center text-xs text-slate-400">Terjual</span>:<a href={waLink(waNumber,text)} target="_blank" rel="noreferrer" className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700">Beli</a>}</div></div></div>
+  </article>
+  {details&&<div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4" onClick={()=>setDetails(false)}><section role="dialog" aria-modal="true" aria-label={item.title} onClick={e=>e.stopPropagation()} className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white shadow-2xl"><div className="flex items-center justify-between border-b border-slate-100 p-4"><h2 className="font-bold">{item.title}</h2><button onClick={()=>setDetails(false)} aria-label="Tutup detail" className="rounded-lg bg-slate-100 px-3 py-1.5 text-lg">×</button></div>{item.images.length>0&&<div className="grid grid-cols-2 gap-2 p-4 pb-0">{item.images.map((src,i)=><img key={src} src={src} alt={`${item.title} foto ${i+1}`} className="max-h-52 w-full rounded-xl object-cover"/>)}</div>}<div className="p-5"><p className="text-sm font-semibold text-emerald-700">{formatPrice(item.price)}</p><h3 className="mt-3 text-sm font-bold">Deskripsi lengkap</h3><p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-slate-600">{item.description}</p>{!sold&&<a href={waLink(waNumber,text)} target="_blank" rel="noreferrer" className="mt-5 inline-flex rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white">Tanya / Beli via WhatsApp</a>}</div></section></div>}
+ </>
 }
