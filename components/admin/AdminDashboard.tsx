@@ -1,82 +1,27 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect,useState } from 'react'
 import { useRouter } from 'next/navigation'
-import type { CatalogItem, Testimonial, Settings } from '@/lib/types'
+import type { CatalogItem,Testimonial,Settings } from '@/lib/types'
 import KatalogManager from './KatalogManager'
 import TestimoniManager from './TestimoniManager'
 import SettingsManager from './SettingsManager'
-
-type Tab = 'katalog' | 'testimoni' | 'settings'
-
-export default function AdminDashboard() {
-  const router = useRouter()
-  const [tab, setTab] = useState<Tab>('katalog')
-  const [catalog, setCatalog] = useState<CatalogItem[]>([])
-  const [testimonials, setTestimonials] = useState<Testimonial[]>([])
-  const [settings, setSettings] = useState<Settings | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  async function loadAll() {
-    try {
-      const [c, t, s] = await Promise.all([
-        fetch('/api/catalog', { cache: 'no-store' }).then(r => r.json()),
-        fetch('/api/testimonials', { cache: 'no-store' }).then(r => r.json()),
-        fetch('/api/settings', { cache: 'no-store' }).then(r => r.json()),
-      ])
-      setCatalog(Array.isArray(c) ? c : [])
-      setTestimonials(Array.isArray(t) ? t : [])
-      setSettings(s)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  useEffect(() => { loadAll() }, [])
-
-  async function logout() {
-    await fetch('/api/auth/logout', { method: 'POST' })
-    router.push('/admin/login')
-    router.refresh()
-  }
-
-  return (
-    <div className="min-h-screen bg-slate-100">
-      <header className="bg-white border-b border-slate-200">
-        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
-          <div className="font-bold">Admin — Market FC Mobile Adiastra</div>
-          <button onClick={logout} className="text-sm text-red-600 hover:underline">Logout</button>
-        </div>
-      </header>
-
-      <div className="max-w-5xl mx-auto px-4 py-6">
-        <div className="flex gap-2 mb-6">
-          {(['katalog', 'testimoni', 'settings'] as Tab[]).map(t => (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
-              className={`px-4 py-2 rounded-md text-sm font-medium capitalize ${tab === t ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200'}`}
-            >
-              {t === 'settings' ? 'Pengaturan' : t}
-            </button>
-          ))}
-        </div>
-
-        {loading || !settings ? (
-          <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-slate-500">Loading...</div>
-        ) : (
-          <>
-            {tab === 'katalog' && (
-              <KatalogManager items={catalog} onChange={loadAll} />
-            )}
-            {tab === 'testimoni' && (
-              <TestimoniManager items={testimonials} onChange={loadAll} />
-            )}
-            {tab === 'settings' && (
-              <SettingsManager settings={settings} onSaved={loadAll} />
-            )}
-          </>
-        )}
-      </div>
-    </div>
-  )
+import FinanceManager from './FinanceManager'
+import PasswordManager from './PasswordManager'
+type Tab='overview'|'katalog'|'keuangan'|'testimoni'|'settings'|'security'
+const nav:{id:Tab;label:string;icon:string}[]=[{id:'overview',label:'Ringkasan',icon:'⌂'},{id:'katalog',label:'Katalog',icon:'▦'},{id:'keuangan',label:'Keuangan',icon:'↗'},{id:'testimoni',label:'Testimoni',icon:'☆'},{id:'settings',label:'Pengaturan',icon:'⚙'},{id:'security',label:'Keamanan',icon:'⌑'}]
+export default function AdminDashboard(){
+ const router=useRouter();const [tab,setTab]=useState<Tab>('overview');const [catalog,setCatalog]=useState<CatalogItem[]>([]);const [testimonials,setTestimonials]=useState<Testimonial[]>([]);const [settings,setSettings]=useState<Settings|null>(null);const [loading,setLoading]=useState(true)
+ async function loadAll(){try{const [c,t,s]=await Promise.all([fetch('/api/catalog',{cache:'no-store'}).then(r=>r.json()),fetch('/api/testimonials',{cache:'no-store'}).then(r=>r.json()),fetch('/api/settings',{cache:'no-store'}).then(r=>r.json())]);setCatalog(Array.isArray(c)?c:[]);setTestimonials(Array.isArray(t)?t:[]);setSettings(s)}finally{setLoading(false)}}
+ useEffect(()=>{loadAll().catch(()=>setLoading(false))},[])
+ async function logout(){await fetch('/api/auth/logout',{method:'POST'});router.push('/admin/login');router.refresh()}
+ const available=catalog.filter(i=>i.status==='available').length,sold=catalog.filter(i=>i.status==='sold').length
+ return <div className="min-h-screen bg-[#f5f7fb] text-slate-900"><header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur"><div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6"><div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-slate-950 text-lg font-black text-white">A</div><div><p className="font-bold tracking-tight">ADIASTRA <span className="text-emerald-600">ADMIN</span></p><p className="text-[11px] text-slate-500">Store management</p></div></div><div className="flex items-center gap-2"><a href="/" target="_blank" rel="noreferrer" className="hidden rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold sm:inline-flex">Lihat toko ↗</a><button onClick={logout} className="rounded-lg bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100">Logout</button></div></div></header>
+ <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)]"><aside className="h-fit rounded-2xl border border-slate-200 bg-white p-2 shadow-sm lg:sticky lg:top-24"><p className="px-3 pb-2 pt-3 text-[10px] font-bold uppercase tracking-[.18em] text-slate-400">Workspace</p><nav className="flex gap-1 overflow-x-auto lg:flex-col">{nav.map(n=><button key={n.id} onClick={()=>setTab(n.id)} className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition ${tab===n.id?'bg-slate-950 text-white shadow':'text-slate-600 hover:bg-slate-100'}`}><span>{n.icon}</span>{n.label}</button>)}</nav><div className="mt-5 hidden rounded-xl bg-emerald-50 p-3 lg:block"><p className="text-xs font-bold text-emerald-900">Adiastra Store</p><p className="mt-1 text-[11px] leading-relaxed text-emerald-800">Kelola katalog, transaksi, dan informasi toko di satu tempat.</p></div></aside>
+ <main className="min-w-0"><div className="mb-5"><p className="text-xs font-semibold uppercase tracking-[.18em] text-emerald-700">Dashboard / {nav.find(n=>n.id===tab)?.label}</p><h1 className="mt-1 text-2xl font-black tracking-tight sm:text-3xl">{tab==='overview'?'Ringkasan toko':nav.find(n=>n.id===tab)?.label}</h1><p className="mt-1 text-sm text-slate-500">Pantau dan kelola aktivitas Adiastra Store.</p></div>
+ {loading||!settings?<div className="admin-panel py-12 text-center text-sm text-slate-500">Memuat data toko...</div>:<>{tab==='overview'&&<div className="space-y-5"><div className="grid gap-3 sm:grid-cols-3"><div className="admin-stat"><p className="text-sm text-slate-500">Total katalog</p><p className="mt-2 text-3xl font-black">{catalog.length}</p></div><div className="admin-stat"><p className="text-sm text-slate-500">Tersedia</p><p className="mt-2 text-3xl font-black text-emerald-700">{available}</p></div><div className="admin-stat"><p className="text-sm text-slate-500">Terjual</p><p className="mt-2 text-3xl font-black">{sold}</p></div></div><div className="admin-panel"><h2 className="font-bold">Akses cepat</h2><div className="mt-3 grid gap-2 sm:grid-cols-2">{[{id:'katalog' as Tab,label:'Kelola katalog',desc:'Tambah akun, ubah status, dan detail produk.'},{id:'keuangan' as Tab,label:'Catatan keuangan',desc:'Catat uang masuk dan uang keluar.'},{id:'testimoni' as Tab,label:'Kelola testimoni',desc:'Atur ulasan pelanggan.'},{id:'security' as Tab,label:'Keamanan admin',desc:'Ganti password masuk.'}].map(x=><button key={x.id} onClick={()=>setTab(x.id)} className="rounded-xl border border-slate-200 p-4 text-left hover:border-emerald-300 hover:bg-emerald-50/50"><p className="font-semibold">{x.label} →</p><p className="mt-1 text-xs text-slate-500">{x.desc}</p></button>)}</div></div></div>}
+ {tab==='katalog'&&<KatalogManager items={catalog} onChange={loadAll}/>}
+ {tab==='keuangan'&&<FinanceManager/>}
+ {tab==='testimoni'&&<TestimoniManager items={testimonials} onChange={loadAll}/>}
+ {tab==='settings'&&<SettingsManager settings={settings} onSaved={loadAll}/>}
+ {tab==='security'&&<PasswordManager/>}</>}</main></div><footer className="pb-8 text-center text-[11px] text-slate-400">ADIASTRA STORE · ADMIN PANEL</footer></div>
 }
