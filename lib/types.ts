@@ -7,7 +7,6 @@ export interface CatalogItem {
   status: 'available' | 'sold'
   createdAt: number
 }
-
 export interface Testimonial {
   id: string
   name: string
@@ -16,9 +15,17 @@ export interface Testimonial {
   image?: string
   createdAt: number
 }
-
 export interface Settings {
   siteName: string
   waNumber: string
   waChannel: string
+}
+export interface FinanceEntry {
+  id: string
+  type: 'income' | 'expense'
+  amount: number
+  category: string
+  note: string
+  date: string
+  createdAt: number
 }

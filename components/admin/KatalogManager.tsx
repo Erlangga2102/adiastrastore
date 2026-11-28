@@ -11,6 +11,9 @@ export default function KatalogManager({ items, onChange }: { items: CatalogItem
   const [uploading, setUploading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [err, setErr] = useState('')
+  const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState<'all' | 'available' | 'sold'>('all')
+  const filteredItems = items.filter(item => (statusFilter === 'all' || item.status === statusFilter) && (item.title + ' ' + item.description).toLowerCase().includes(search.toLowerCase()))
 
   async function uploadFile(file: File): Promise<string> {
     const fd = new FormData()
@@ -111,12 +114,12 @@ export default function KatalogManager({ items, onChange }: { items: CatalogItem
       </form>
 
       <div className="bg-white border border-slate-200 rounded-xl p-5">
-        <h2 className="font-semibold mb-3">Daftar Katalog ({items.length})</h2>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">Daftar Katalog ({filteredItems.length}/{items.length})</h2><div className="flex flex-1 flex-wrap gap-2 sm:justify-end"><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Cari katalog..." className="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm sm:max-w-xs" /><select value={statusFilter} onChange={e => setStatusFilter(e.target.value as 'all'|'available'|'sold')} className="rounded-md border border-slate-300 px-3 py-2 text-sm"><option value="all">Semua status</option><option value="available">Tersedia</option><option value="sold">Terjual</option></select></div></div>
         {items.length === 0 ? (
           <div className="text-sm text-slate-500">Belum ada item.</div>
         ) : (
           <div className="space-y-2">
-            {items.map(item => (
+            {filteredItems.map(item => (
               <div key={item.id} className="flex gap-3 items-start border border-slate-200 rounded-md p-3">
                 <div className="w-16 h-16 rounded overflow-hidden bg-slate-100 shrink-0">
                   {item.images[0] ? <img src={item.images[0]} alt="" className="w-full h-full object-cover" /> : null}
@@ -142,6 +145,7 @@ export default function KatalogManager({ items, onChange }: { items: CatalogItem
             ))}
           </div>
         )}
+        {items.length > 0 && filteredItems.length === 0 && <div className="py-6 text-center text-sm text-slate-500">Tidak ada katalog yang cocok dengan pencarian.</div>}
       </div>
     </div>
   )
