@@ -9,102 +9,30 @@ import { waLink } from '@/lib/utils'
 export const dynamic = 'force-dynamic'
 
 export default async function HomePage() {
-  const [settings, catalog, testimonials] = await Promise.all([
-    getSettings(), getCatalog(), getTestimonials(),
-  ])
-  const featured = catalog.slice(0, 3)
+  const [settings, catalog, testimonials] = await Promise.all([getSettings(), getCatalog(), getTestimonials()])
+  const featured = catalog.filter(item => item.status === 'available').slice(0, 3)
   const latestTesti = testimonials.slice(0, 3)
   const wa = waLink(settings.waNumber, 'Halo admin, saya mau tanya-tanya akun FC Mobile')
 
   return (
     <>
       <Header settings={settings} />
-      <main>
-        <section className="bg-gradient-to-br from-emerald-600 via-emerald-500 to-teal-500 text-white">
-          <div className="max-w-6xl mx-auto px-4 py-16 md:py-24 text-center">
-            <h1 className="text-3xl md:text-5xl font-bold mb-4">{settings.siteName}</h1>
-            <p className="text-lg md:text-xl opacity-95 max-w-2xl mx-auto mb-8">
-              Pusat jual beli akun EA FC Mobile — aman, cepat, dan terpercaya.
-            </p>
-            <div className="flex gap-3 justify-center flex-wrap">
-              <Link href="/katalog" className="bg-white text-emerald-600 px-6 py-3 rounded-lg font-semibold hover:bg-slate-100 transition">
-                Lihat Katalog
-              </Link>
-              <a href={wa} target="_blank" rel="noreferrer" className="border border-white/40 bg-white/10 px-6 py-3 rounded-lg font-semibold hover:bg-white/20 transition">
-                Chat Admin
-              </a>
-            </div>
+      <main className="overflow-hidden">
+        <section className="relative isolate bg-slate-950 text-white">
+          <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_75%_20%,rgba(16,185,129,.28),transparent_45%),radial-gradient(ellipse_at_10%_90%,rgba(20,184,166,.16),transparent_40%)]" />
+          <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 md:grid-cols-[1.15fr_.85fr] md:py-28">
+            <div><span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-4 py-2 text-xs font-bold uppercase tracking-[.18em] text-emerald-300"><span className="h-2 w-2 rounded-full bg-emerald-400" /> Marketplace akun FC Mobile</span><h1 className="mt-7 max-w-3xl text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">Upgrade permainanmu. <span className="text-emerald-400">Temukan akun</span> yang tepat.</h1><p className="mt-6 max-w-xl text-base leading-8 text-slate-300 sm:text-lg">Jelajahi koleksi akun EA FC Mobile, cek detailnya, lalu konsultasikan pilihanmu langsung dengan admin.</p><div className="mt-9 flex flex-wrap gap-3"><Link href="/katalog" className="rounded-xl bg-emerald-500 px-6 py-3.5 text-sm font-extrabold text-slate-950 shadow-xl shadow-emerald-500/20 transition hover:-translate-y-1 hover:bg-emerald-400">Jelajahi Katalog <span aria-hidden="true">→</span></Link><a href={wa} target="_blank" rel="noreferrer" className="rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-white/10">Konsultasi Admin ↗</a></div><div className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-xs font-semibold text-slate-400"><span>✓ Detail akun transparan</span><span>✓ Komunikasi langsung</span><span>✓ Pilihan akun terbaru</span></div></div>
+            <div className="relative mx-auto w-full max-w-md"><div className="absolute -inset-5 rounded-[2.5rem] bg-emerald-500/10 blur-2xl" /><div className="relative rounded-[2rem] border border-white/10 bg-white/[.06] p-5 shadow-2xl backdrop-blur"><div className="flex items-center justify-between border-b border-white/10 pb-4"><div><p className="text-xs font-semibold uppercase tracking-[.2em] text-emerald-300">Adiastra selection</p><p className="mt-1 text-lg font-black">Find your next squad</p></div><span className="rounded-xl bg-emerald-400/15 px-3 py-2 text-xl">⚽</span></div><div className="my-5 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-700 p-6"><div className="text-xs font-bold uppercase tracking-[.2em] text-emerald-950/70">Your game, your choice</div><div className="mt-10 text-4xl font-black leading-none text-white">BUILD<br/>YOUR<br/>LEGACY.</div><div className="mt-8 flex items-end justify-between"><span className="text-xs font-semibold text-white/80">EA SPORTS FC MOBILE</span><span className="text-3xl">🏆</span></div></div><div className="grid grid-cols-2 gap-3"><div className="rounded-xl border border-white/10 bg-slate-900/70 p-4"><p className="text-xs text-slate-400">Katalog</p><p className="mt-1 text-2xl font-black text-white">{catalog.length.toString().padStart(2, '0')}</p></div><div className="rounded-xl border border-white/10 bg-slate-900/70 p-4"><p className="text-xs text-slate-400">Testimoni</p><p className="mt-1 text-2xl font-black text-white">{testimonials.length.toString().padStart(2, '0')}</p></div></div></div></div>
           </div>
         </section>
 
-        <section className="max-w-6xl mx-auto px-4 py-12">
-          <div className="grid gap-4 md:grid-cols-3">
-            {[
-              { t: 'Aman & Terpercaya', d: 'Transaksi langsung dengan admin, no ribet.' },
-              { t: 'Akun Berkualitas', d: 'Akun pilihan dengan detail jelas.' },
-              { t: 'Fast Respon', d: 'Admin siap bantu via WhatsApp.' },
-            ].map((x) => (
-              <div key={x.t} className="bg-white border border-slate-200 rounded-xl p-5">
-                <div className="font-semibold text-emerald-700">{x.t}</div>
-                <p className="text-sm text-slate-600 mt-1">{x.d}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+        <section className="border-b border-slate-100 bg-white"><div className="mx-auto grid max-w-7xl gap-5 px-4 py-7 sm:grid-cols-3 sm:px-6">{[{n:'01',t:'Pilih akun',d:'Lihat koleksi dan spesifikasi.'},{n:'02',t:'Cek detail',d:'Baca deskripsi dan lihat foto.'},{n:'03',t:'Hubungi admin',d:'Konfirmasi ketersediaan via WhatsApp.'}].map(x=><div key={x.n} className="flex items-start gap-4"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-sm font-black text-emerald-700">{x.n}</span><div><h2 className="font-extrabold text-slate-900">{x.t}</h2><p className="mt-1 text-sm text-slate-500">{x.d}</p></div></div>)}</div></section>
 
-        <section className="max-w-6xl mx-auto px-4 py-8">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold">Akun Terbaru</h2>
-            <Link href="/katalog" className="text-sm text-emerald-600 hover:underline">Lihat semua</Link>
-          </div>
-          {featured.length === 0 ? (
-            <div className="bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center text-slate-500">
-              Belum ada akun di katalog.
-            </div>
-          ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {featured.map(item => <CatalogCard key={item.id} item={item} waNumber={settings.waNumber} />)}
-            </div>
-          )}
-        </section>
+        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20"><div className="mb-8 flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-[.2em] text-emerald-700">Pilihan terbaru</p><h2 className="mt-2 text-3xl font-black tracking-tight text-slate-950">Akun yang tersedia</h2><p className="mt-2 text-sm text-slate-500">Lihat koleksi terbaru dari Adiastra Store.</p></div><Link href="/katalog" className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700">Semua katalog →</Link></div>{featured.length === 0 ? <div className="rounded-3xl border border-dashed border-slate-300 bg-slate-50 p-12 text-center"><div className="text-3xl">🛍️</div><h3 className="mt-3 font-bold text-slate-800">Koleksi sedang disiapkan</h3><p className="mt-1 text-sm text-slate-500">Silakan cek kembali nanti atau tanyakan langsung kepada admin.</p></div> : <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{featured.map(item => <CatalogCard key={item.id} item={item} waNumber={settings.waNumber} />)}</div>}</section>
 
-        <section className="max-w-6xl mx-auto px-4 py-8">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold">Testimoni Pembeli</h2>
-            <Link href="/testimoni" className="text-sm text-emerald-600 hover:underline">Lihat semua</Link>
-          </div>
-          {latestTesti.length === 0 ? (
-            <div className="bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center text-slate-500">
-              Belum ada testimoni.
-            </div>
-          ) : (
-            <div className="grid gap-4 md:grid-cols-3">
-              {latestTesti.map(t => (
-                <div key={t.id} className="bg-white border border-slate-200 rounded-xl p-4">
-                  <div className="font-semibold">{t.name}</div>
-                  <div className="text-yellow-500 text-sm">{'★'.repeat(t.rating)}{'☆'.repeat(5 - t.rating)}</div>
-                  <p className="text-sm text-slate-600 mt-2 line-clamp-4 whitespace-pre-line">{t.text}</p>
-                  {t.image && <img src={t.image} alt="bukti" className="mt-3 rounded-md w-full object-cover max-h-40" />}
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+        <section className="bg-slate-50 py-16 md:py-20"><div className="mx-auto max-w-7xl px-4 sm:px-6"><div className="mb-8 flex items-end justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-[.2em] text-emerald-700">Kata mereka</p><h2 className="mt-2 text-3xl font-black tracking-tight text-slate-950">Cerita para pembeli</h2></div><Link href="/testimoni" className="text-sm font-bold text-emerald-700 hover:text-emerald-800">Semua testimoni →</Link></div>{latestTesti.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">Testimoni pembeli akan tampil di sini.</div> : <div className="grid gap-5 md:grid-cols-3">{latestTesti.map(t=><article key={t.id} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><div className="flex items-center justify-between"><span className="grid h-10 w-10 place-items-center rounded-full bg-emerald-50 font-black text-emerald-700">{t.name.slice(0,1).toUpperCase()}</span><span className="text-sm tracking-wider text-amber-400">{'★'.repeat(t.rating)}{'☆'.repeat(5-t.rating)}</span></div><p className="mt-5 line-clamp-4 whitespace-pre-line text-sm leading-7 text-slate-600">“{t.text}”</p><p className="mt-4 text-sm font-extrabold text-slate-900">{t.name}</p>{t.image&&<img src={t.image} alt="Bukti transaksi pembeli" className="mt-4 max-h-40 w-full rounded-xl object-cover" />}</article>)}</div>}</div></section>
 
-        <section className="max-w-6xl mx-auto px-4 py-12">
-          <div className="bg-emerald-600 text-white rounded-xl p-8 md:p-12 text-center">
-            <h2 className="text-2xl font-bold mb-2">Siap cari akun impianmu?</h2>
-            <p className="opacity-90 mb-6">Kepoin saluran WhatsApp kami untuk update akun terbaru.</p>
-            <div className="flex gap-3 justify-center flex-wrap">
-              <a href={wa} target="_blank" rel="noreferrer" className="bg-white text-emerald-600 px-5 py-2.5 rounded-lg font-semibold">
-                Chat Admin
-              </a>
-              <a href={settings.waChannel} target="_blank" rel="noreferrer" className="border border-white/50 px-5 py-2.5 rounded-lg font-semibold hover:bg-white/10">
-                Saluran WhatsApp
-              </a>
-            </div>
-          </div>
-        </section>
+        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6"><div className="relative overflow-hidden rounded-[2rem] bg-emerald-600 px-6 py-12 text-center text-white sm:px-12 md:py-16"><div className="absolute -right-10 -top-24 h-64 w-64 rounded-full border-[35px] border-white/10" /><div className="absolute -bottom-28 -left-10 h-64 w-64 rounded-full border-[35px] border-white/10" /><div className="relative"><p className="text-xs font-black uppercase tracking-[.2em] text-emerald-100">Ready to play?</p><h2 className="mx-auto mt-3 max-w-2xl text-3xl font-black tracking-tight sm:text-4xl">Temukan akun yang cocok untuk perjalananmu.</h2><p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-emerald-50">Masih bingung memilih? Admin siap membantu menjawab pertanyaan dan memberikan informasi lebih lanjut.</p><a href={wa} target="_blank" rel="noreferrer" className="mt-7 inline-flex rounded-xl bg-white px-6 py-3.5 text-sm font-extrabold text-emerald-700 shadow-xl transition hover:-translate-y-1 hover:bg-emerald-50">Hubungi Admin via WhatsApp ↗</a></div></div></section>
       </main>
       <Footer settings={settings} />
       <WhatsAppFloat waNumber={settings.waNumber} />
